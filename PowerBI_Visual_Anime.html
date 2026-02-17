@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Share+Tech+Mono&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#030d1a;
+  color:#e0f4ff;
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh;
+  overflow:hidden;
+}
+
+/* GRID BG */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);
+  background-size:35px 35px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* SCAN LINE */
+.scanline{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:3px;
+  background:linear-gradient(transparent,rgba(0,212,255,.5),transparent);
+  animation:scan 5s linear infinite;
+  z-index:999;pointer-events:none;
+}
+@keyframes scan{0%{top:-2%}100%{top:102%}}
+
+/* PARTICLES */
+.particle{
+  position:fixed;
+  border-radius:50%;
+  background:#00d4ff;
+  pointer-events:none;
+  animation:rise linear infinite;
+  z-index:1;
+}
+@keyframes rise{
+  0%{transform:translateY(100vh);opacity:0}
+  15%{opacity:.7}
+  85%{opacity:.3}
+  100%{transform:translateY(-50px);opacity:0}
+}
+
+/* LAYOUT */
+.wrap{
+  position:relative;z-index:5;
+  padding:16px;
+  display:grid;
+  grid-template-rows:auto auto 1fr;
+  gap:14px;
+  min-height:100vh;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 16px;
+  background:rgba(7,20,40,.9);
+  border:1px solid #0a3060;
+  border-radius:4px;
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;width:4px;height:100%;
+  background:linear-gradient(180deg,#00d4ff,#0078d4);
+  animation:pulse-bar 2s ease-in-out infinite;
+}
+@keyframes pulse-bar{
+  0%,100%{opacity:.6}50%{opacity:1;box-shadow:0 0 20px #00d4ff}
+}
+.header-title{
+  font-size:20px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;
+  background:linear-gradient(90deg,#00d4ff,#0078d4,#00d4ff);
+  background-size:200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.header-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:#4a8ab0;
+  letter-spacing:2px;margin-top:2px;
+}
+.header-right{
+  text-align:right;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:#00d4ff;
+}
+.live-dot{
+  display:inline-block;
+  width:7px;height:7px;
+  background:#00ff88;border-radius:50%;
+  margin-right:5px;
+  animation:blink 1s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.1}}
+#clock{font-size:16px;margin-top:3px;color:#e0f4ff}
+
+/* KPI GRID */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.kpi-card{
+  background:rgba(7,20,40,.95);
+  border:1px solid #0a3060;
+  border-radius:4px;
+  padding:20px 16px;
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .3s,box-shadow .3s;
+}
+.kpi-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 0 25px rgba(0,212,255,.3);
+}
+.kpi-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;width:3px;height:100%;
+  background:var(--c,#00d4ff);
+}
+.kpi-card::after{
+  content:'';
+  position:absolute;
+  top:-50%;right:-50%;
+  width:100%;height:100%;
+  background:radial-gradient(circle,rgba(0,212,255,.06),transparent 70%);
+  animation:rotate-glow 6s linear infinite;
+}
+@keyframes rotate-glow{
+  from{transform:rotate(0deg)}to{transform:rotate(360deg)}
+}
+
+/* Corner decorations */
+.kpi-card .c-tl,.kpi-card .c-br{
+  position:absolute;
+  width:16px;height:16px;
+}
+.kpi-card .c-tl{
+  top:6px;left:6px;
+  border-top:2px solid var(--c,#00d4ff);
+  border-left:2px solid var(--c,#00d4ff);
+  opacity:.4;
+}
+.kpi-card .c-br{
+  bottom:6px;right:6px;
+  border-bottom:2px solid var(--c,#00d4ff);
+  border-right:2px solid var(--c,#00d4ff);
+  opacity:.4;
+}
+
+.kpi-icon{font-size:22px;margin-bottom:8px;display:block}
+.kpi-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:#4a8ab0;text-transform:uppercase;
+  margin-bottom:8px;
+}
+.kpi-num{
+  font-size:60px;font-weight:700;line-height:1;
+  color:var(--c,#00d4ff);
+  text-shadow:0 0 20px var(--c,#00d4ff55);
+  transition:color .3s;
+}
+.kpi-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;color:#4a8ab0;
+  margin-top:6px;letter-spacing:1px;
+}
+.kpi-pct{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;font-weight:bold;
+  color:var(--c,#00d4ff);
+  margin-top:4px;
+}
+.kpi-bar{
+  margin-top:10px;height:3px;
+  background:#0a2040;border-radius:2px;overflow:hidden;
+}
+.kpi-bar-fill{
+  height:100%;width:0%;
+  background:var(--c,#00d4ff);
+  border-radius:2px;
+  transition:width 2s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+}
+.kpi-bar-fill::after{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  animation:shine 2s linear infinite;
+}
+@keyframes shine{0%{left:-100%}100%{left:200%}}
+
+/* CHARTS */
+.charts-grid{
+  display:grid;
+  grid-template-columns:1fr 1.5fr 1fr;
+  gap:12px;
+}
+
+.panel{
+  background:rgba(7,20,40,.95);
+  border:1px solid #0a3060;
+  border-radius:4px;
+  padding:16px;
+  position:relative;overflow:hidden;
+}
+.panel-title{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:2px;
+  color:#00d4ff;text-transform:uppercase;
+  margin-bottom:16px;
+  padding-bottom:10px;
+  border-bottom:1px solid #0a3060;
+  display:flex;align-items:center;gap:8px;
+}
+.panel-title::before{
+  content:'';
+  display:inline-block;
+  width:6px;height:6px;
+  background:#00d4ff;
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  animation:pulse-hex 2s infinite;
+}
+@keyframes pulse-hex{
+  0%,100%{box-shadow:0 0 5px #00d4ff}
+  50%{box-shadow:0 0 15px #00d4ff,0 0 25px #00d4ff55}
+}
+
+/* DONUT */
+.donut-wrap{
+  display:flex;flex-direction:column;
+  align-items:center;gap:14px;
+}
+.donut-container{position:relative;width:160px;height:160px}
+.donut-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+}
+.donut-center-num{
+  font-size:32px;font-weight:700;
+  color:#00d4ff;
+  text-shadow:0 0 15px #00d4ff55;
+}
+.donut-center-lbl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:8px;color:#4a8ab0;
+  letter-spacing:2px;
+}
+.legend-item{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  opacity:0;transform:translateX(-15px);
+  transition:opacity .5s,transform .5s;
+  width:100%;
+}
+.legend-item.show{opacity:1;transform:translateX(0)}
+.legend-dot{
+  width:8px;height:8px;border-radius:50%;
+  flex-shrink:0;
+  box-shadow:0 0 6px currentColor;
+}
+.legend-name{color:#8ab4c8;flex:1}
+.legend-val{color:#e0f4ff;font-weight:bold}
+.legend-pct{color:#4a8ab0}
+
+/* CRITICITÉ BARS */
+.crit-container{display:flex;flex-direction:column;gap:10px}
+.crit-row{
+  display:flex;align-items:center;gap:10px;
+  opacity:0;transform:translateX(-20px);
+  transition:opacity .5s,transform .5s;
+}
+.crit-row.show{opacity:1;transform:translateX(0)}
+.crit-label{
+  font-size:16px;font-weight:700;
+  width:28px;text-align:center;flex-shrink:0;
+}
+.crit-track{
+  flex:1;height:24px;
+  background:#0a2040;border-radius:2px;
+  overflow:hidden;position:relative;
+}
+.crit-fill{
+  height:100%;width:0%;border-radius:2px;
+  transition:width 1.8s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+}
+.crit-fill::after{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  animation:shine 2.5s linear infinite;
+}
+.crit-num{
+  font-size:16px;font-weight:700;
+  width:44px;text-align:right;flex-shrink:0;
+}
+.crit-pct{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;color:#4a8ab0;
+  width:36px;flex-shrink:0;
+}
+
+/* ZONES */
+.zone-container{display:flex;flex-direction:column;gap:8px}
+.zone-row{
+  opacity:0;transform:translateX(15px);
+  transition:opacity .5s,transform .5s;
+}
+.zone-row.show{opacity:1;transform:translateX(0)}
+.zone-header{
+  display:flex;justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;margin-bottom:3px;
+}
+.zone-name-lbl{color:#8ab4c8;letter-spacing:1px}
+.zone-num-lbl{color:#00d4ff;font-weight:bold}
+.zone-track{
+  height:12px;background:#0a2040;
+  border-radius:2px;overflow:hidden;
+}
+.zone-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#0078d4,#00d4ff);
+  border-radius:2px;
+  transition:width 1.5s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.zone-fill::after{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shine 2s linear infinite;
+}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+<div id="particles"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-title">⚡ ACAP — Classification Équipements</div>
+      <div class="header-sub">SYSTÈME DE SURVEILLANCE INDUSTRIELLE · CRITICITÉ ACAP &amp; EXTENSION</div>
+    </div>
+    <div class="header-right">
+      <div><span class="live-dot"></span>SYSTÈME ACTIF</div>
+      <div id="clock"></div>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--c:#00d4ff">
+      <div class="c-tl"></div><div class="c-br"></div>
+      <span class="kpi-icon">🏭</span>
+      <div class="kpi-label">▸ Total Équipements</div>
+      <div class="kpi-num" id="n-total">0</div>
+      <div class="kpi-sub">TOUS TYPES CONFONDUS</div>
+      <div class="kpi-pct">100%</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="b-total"></div></div>
+    </div>
+    <div class="kpi-card" style="--c:#00aaff">
+      <div class="c-tl"></div><div class="c-br"></div>
+      <span class="kpi-icon">⚡</span>
+      <div class="kpi-label">⚡ Équipements Électriques</div>
+      <div class="kpi-num" id="n-elec">0</div>
+      <div class="kpi-sub">TABLEAUX · COFFRETS · TRANSFORMATEURS</div>
+      <div class="kpi-pct" id="p-elec">—</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="b-elec"></div></div>
+    </div>
+    <div class="kpi-card" style="--c:#b0bec5">
+      <div class="c-tl"></div><div class="c-br"></div>
+      <span class="kpi-icon">⚙️</span>
+      <div class="kpi-label">⚙ Équipements Mécaniques</div>
+      <div class="kpi-num" id="n-meca">0</div>
+      <div class="kpi-sub">POMPES · ÉCHANGEURS · CONDENSEURS</div>
+      <div class="kpi-pct" id="p-meca">—</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="b-meca"></div></div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+
+    <!-- DONUT -->
+    <div class="panel">
+      <div class="panel-title">Répartition Types</div>
+      <div class="donut-wrap">
+        <div class="donut-container">
+          <svg id="donut" width="160" height="160" viewBox="0 0 160 160"></svg>
+          <div class="donut-center">
+            <div class="donut-center-num">497</div>
+            <div class="donut-center-lbl">TOTAL</div>
+          </div>
+        </div>
+        <div id="donut-legend" style="width:100%;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+
+    <!-- CRITICITÉ -->
+    <div class="panel">
+      <div class="panel-title">Distribution Criticité</div>
+      <div class="crit-container" id="crit-bars"></div>
+    </div>
+
+    <!-- ZONES -->
+    <div class="panel">
+      <div class="panel-title">Criticité AA par Type</div>
+      <div class="zone-container" id="zone-bars"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const D = {
+  total: 497,
+  elec:  21,
+  meca:  457,
+  crit:  {AA:101, A:40, B:335, C:21},
+  aaByType: [
+    {name:'Mécaniques AA',  val:97,  color:'#b0bec5'},
+    {name:'Électriques AA', val:4,   color:'#00aaff'},
+    {name:'Criticité A',    val:40,  color:'#ff8800'},
+    {name:'Criticité B',    val:335, color:'#f5c400'},
+    {name:'Criticité C',    val:21,  color:'#00e676'},
+  ]
+};
+
+// ── CLOCK ─────────────────────────────────────────────
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    [n.getHours(),n.getMinutes(),n.getSeconds()]
+    .map(v=>String(v).padStart(2,'0')).join(':');
+}
+setInterval(tick,1000); tick();
+
+// ── PARTICLES ─────────────────────────────────────────
+const pc=document.getElementById('particles');
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const s=Math.random()>0.6?3:2;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;
+    animation-duration:${7+Math.random()*10}s;
+    animation-delay:${Math.random()*8}s;opacity:${.3+Math.random()*.3}`;
+  pc.appendChild(p);
+}
+
+// ── COUNTER ───────────────────────────────────────────
+function counter(el,target,dur=1800){
+  let v=0,step=target/(dur/16);
+  const t=setInterval(()=>{
+    v+=step;
+    if(v>=target){el.textContent=target;clearInterval(t);}
+    else el.textContent=Math.floor(v);
+  },16);
+}
+
+// ── KPI ───────────────────────────────────────────────
+setTimeout(()=>{
+  counter(document.getElementById('n-total'),D.total);
+  counter(document.getElementById('n-elec'), D.elec, 1400);
+  counter(document.getElementById('n-meca'), D.meca, 1600);
+  document.getElementById('p-elec').textContent=
+    (D.elec/D.total*100).toFixed(1)+'% du total';
+  document.getElementById('p-meca').textContent=
+    (D.meca/D.total*100).toFixed(1)+'% du total';
+  setTimeout(()=>{
+    document.getElementById('b-total').style.width='100%';
+    document.getElementById('b-elec').style.width=(D.elec/D.total*100)+'%';
+    document.getElementById('b-meca').style.width=(D.meca/D.total*100)+'%';
+  },400);
+},300);
+
+// ── DONUT ─────────────────────────────────────────────
+(function buildDonut(){
+  const segs=[
+    {label:'Mécanique', val:D.meca, color:'#b0bec5'},
+    {label:'Électrique',val:D.elec, color:'#00aaff'},
+  ];
+  const cx=80,cy=80,R=68,ir=48;
+  const svg=document.getElementById('donut');
+  svg.innerHTML=`<defs>
+    <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  let sa=-Math.PI/2;
+  segs.forEach((s,i)=>{
+    const a=(s.val/D.total)*Math.PI*2, ea=sa+a, lg=a>Math.PI?1:0;
+    const x1=cx+R*Math.cos(sa),y1=cy+R*Math.sin(sa);
+    const x2=cx+R*Math.cos(ea),y2=cy+R*Math.sin(ea);
+    const x3=cx+ir*Math.cos(ea),y3=cy+ir*Math.sin(ea);
+    const x4=cx+ir*Math.cos(sa),y4=cy+ir*Math.sin(sa);
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${x1},${y1}A${R},${R} 0 ${lg},1 ${x2},${y2}L${x3},${y3}A${ir},${ir} 0 ${lg},0 ${x4},${y4}Z`);
+    path.setAttribute('fill',s.color);
+    path.setAttribute('filter','url(#glow)');
+    path.setAttribute('opacity','0');
+    path.style.transition='opacity .8s,transform .3s';
+    path.style.transformOrigin=`${cx}px ${cy}px`;
+    path.style.cursor='pointer';
+    path.addEventListener('mouseenter',()=>{path.style.transform='scale(1.06)';path.setAttribute('opacity','1');});
+    path.addEventListener('mouseleave',()=>{path.style.transform='scale(1)';path.setAttribute('opacity','0.88');});
+    svg.appendChild(path);
+    setTimeout(()=>path.setAttribute('opacity','0.88'),300+i*250);
+    sa=ea;
+  });
+  // Legend
+  const leg=document.getElementById('donut-legend');
+  segs.forEach((s,i)=>{
+    const pct=(s.val/D.total*100).toFixed(1);
+    const el=document.createElement('div');
+    el.className='legend-item';
+    el.innerHTML=`<div class="legend-dot" style="background:${s.color};color:${s.color}"></div>
+      <span class="legend-name">${s.label}</span>
+      <span class="legend-val">${s.val}</span>
+      <span class="legend-pct">&nbsp;${pct}%</span>`;
+    leg.appendChild(el);
+    setTimeout(()=>el.classList.add('show'),700+i*200);
+  });
+})();
+
+// ── CRITICITÉ BARS ────────────────────────────────────
+(function buildCrit(){
+  const colors={AA:'#ff2244',A:'#ff8800',B:'#f5c400',C:'#00e676'};
+  const maxV=Math.max(...Object.values(D.crit));
+  const cont=document.getElementById('crit-bars');
+  Object.entries(D.crit).forEach(([k,v],i)=>{
+    const pct=(v/maxV*100).toFixed(1);
+    const globalPct=(v/D.total*100).toFixed(1);
+    const row=document.createElement('div');
+    row.className='crit-row';
+    row.innerHTML=`
+      <span class="crit-label" style="color:${colors[k]};text-shadow:0 0 10px ${colors[k]}55">${k}</span>
+      <div class="crit-track">
+        <div class="crit-fill" data-w="${pct}" style="background:linear-gradient(90deg,${colors[k]}77,${colors[k]})"></div>
+      </div>
+      <span class="crit-num" style="color:${colors[k]}">${v}</span>
+      <span class="crit-pct">${globalPct}%</span>`;
+    cont.appendChild(row);
+    setTimeout(()=>{
+      row.classList.add('show');
+      setTimeout(()=>{row.querySelector('.crit-fill').style.width=pct+'%';},150);
+    },500+i*150);
+  });
+})();
+
+// ── ZONES / TYPE AA ───────────────────────────────────
+(function buildZones(){
+  const maxV=Math.max(...D.aaByType.map(z=>z.val));
+  const cont=document.getElementById('zone-bars');
+  D.aaByType.forEach((z,i)=>{
+    const pct=(z.val/maxV*100).toFixed(1);
+    const row=document.createElement('div');
+    row.className='zone-row';
+    row.innerHTML=`
+      <div class="zone-header">
+        <span class="zone-name-lbl">${z.name}</span>
+        <span class="zone-num-lbl" style="color:${z.color}">${z.val}</span>
+      </div>
+      <div class="zone-track">
+        <div class="zone-fill" data-w="${pct}" style="background:linear-gradient(90deg,${z.color}66,${z.color})"></div>
+      </div>`;
+    cont.appendChild(row);
+    setTimeout(()=>{
+      row.classList.add('show');
+      setTimeout(()=>{row.querySelector('.zone-fill').style.width=pct+'%';},150);
+    },700+i*130);
+  });
+})();
+</script>
+</body>
+</html>
